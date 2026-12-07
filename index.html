@@ -1324,7 +1324,7 @@ function qOpts(u,i,q,attr,got){const k=u+'-'+i,L=(S.ql||{})[k],lk=L&&L.on,ord=QO
   return ord.map((j,p)=>`<button type="button" class="opt ${got===j&&j===q.a?'right':lk&&L.j===j?'wrong':''}" data-${attr}="${i}" data-o="${j}" ${got===q.a||lk?'disabled':''}>${'ABCD'[p]}. ${q.o[j]}</button>`).join('')}
 function qMiss(u,i,q){const k=u+'-'+i,L=(S.ql||{})[k];if(!L||!L.on)return '';
   return `<span style="color:var(--bad)">不對喔！</span>${q.x&&q.x[L.j]?q.x[L.j]:''}${L.n>=2?'<br>💡 提示：'+QREV[u]:''}<br><button type="button" class="btn ghost qretry" data-retry="${k}" disabled>先讀提示（3）</button>`}
-function qWrong(u,i,j){S.ql=S.ql||{};const k=u+'-'+i,L=S.ql[k]||{n:0};L.n++;L.j=j;L.on=true;S.ql[k]=L;save()}
+function qWrong(u,i,j){S.ql=S.ql||{};const k=u+'-'+i,L=S.ql[k]||{n:0};L.n++;L.j=j;L.on=true;S.ql[k]=L;save();try{const q={u1:QUIZ,u2:Q2,u3:Q3,u4:Q4,u5:Q5}[u][i];track('答錯',`第${i+1}題「${q.q}」選了「${q.o[j]}」（第 ${L.n} 次答錯）`,u)}catch(e){}}
 function qArm(){document.querySelectorAll('.qretry[disabled]').forEach(b=>{if(b.dataset.arm)return;b.dataset.arm=1;let n=3;const t=setInterval(()=>{n--;if(!document.body.contains(b)){clearInterval(t);return}if(n<=0){clearInterval(t);b.disabled=false;b.textContent='讀完提示，再選一次'}else b.textContent=`先讀提示（${n}）`},1000)})}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-retry]');if(!b||b.disabled)return;const k=b.dataset.retry,[u,ii]=k.split('-'),i=+ii;S.ql[k].on=false;save();
   const Q={u1:QUIZ,u2:Q2,u3:Q3,u4:Q4,u5:Q5}[u];QO[k]=qShuf(Q[i].o.length,QO[k]||Q[i].o.map((o,j)=>j));({u1:renderQuiz,u2:renderQuiz2,u3:renderQuiz3,u4:renderQuiz4,u5:renderQuiz5})[u]()});
@@ -1335,7 +1335,7 @@ S.log=S.log||[];S.u1=S.u1||{};
 const $=id=>document.getElementById(id);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const now=()=>{const d=new Date();return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
-const addLog=t=>{S.log.push(now()+'　'+t);save();renderLog();renderJournal()};
+const addLog=t=>{S.log.push(now()+'　'+t);save();renderLog();renderJournal();if(!/學習紀錄已自動送給老師/.test(t))track('任務歷程',t)};
 
 function renderNav(){
   const h=location.hash.slice(1)||'home';
@@ -1543,14 +1543,42 @@ function checkDone(){
 
 
 /* send record to teacher sheet */
-const REC_URL='https://script.google.com/macros/s/AKfycbwmrt4CajNjo0YwELiyX7K0PISS9tglO4Zi-Vhm3yWkVLe0vGuwGKWUw9uiGmkSMjENKw/exec';
-function recData(unit,name){const u=S[unit]||{};return {nick:S.nick||'未報到',no:S.no?'QG-'+S.no:'',unit:name,score:u.score!=null?u.score+'／'+(u.total||3):'',hints:String(u.miss||0),log:S.log.join(' | ')}}
-function sendRecord(unit,name,cb){
-  const data=recData(unit,name),done=ok=>{if(ok){S[unit].sent=now();save();addLog(`${name} 的學習紀錄已自動送給老師`)}cb(ok)};
-  const gs=window.google&&google.script&&google.script.run;
-  if(gs){gs.withSuccessHandler(()=>done(true)).withFailureHandler(()=>done(false)).saveRecord(data);return}
-  fetch(REC_URL+'?'+new URLSearchParams(data),{mode:'no-cors',cache:'no-store'}).then(()=>done(true)).catch(()=>done(false));
+const REC_URL='https://script.google.com/macros/s/AKfycbzoC7grho5ySnGd5hKa2LFHQ9VP4JbhbzZawXvigtBZNQMQNF4XGZKwz8DHV3qNCSRfBA/exec';
+/* ===== 學習歷程紀錄：送到老師的 Google 試算表 ===== */
+function curU(){const h=location.hash.slice(1);return UNITS.some(u=>u.id===h)?h:''}
+function uName(id){const i=UNITS.findIndex(u=>u.id===id);return i<0?'首頁':'單元'+NUM[i]+' '+UNITS[i].name}
+function mins(id){return Math.floor(((id?(S.tby||{})[id]:S.time)||0)/60)}
+let obBusy=false;
+function flushOB(){
+  if(obBusy||!REC_URL||!(S.ob&&S.ob.length))return;obBusy=true;
+  const d=S.ob[0];
+  fetch(REC_URL+'?'+new URLSearchParams(d),{mode:'no-cors',cache:'no-store'})
+    .then(()=>{S.ob.shift();save();obBusy=false;flushOB()})
+    .catch(()=>{obBusy=false;setTimeout(flushOB,15000)});
 }
+function queueRec(d){S.ob=S.ob||[];S.ob.push(d);if(S.ob.length>300)S.ob.splice(0,S.ob.length-300);save();flushOB()}
+function track(type,content,unit){
+  const u=unit||curU();
+  queueRec({kind:'ev',nick:S.nick||'未報到',no:S.no?'QG-'+S.no:'',unit:uName(u),type,content:String(content).replace(/<br>/g,' ').replace(/<[^>]+>/g,''),umin:mins(u),tmin:mins('')});
+}
+function unitText(unit){
+  try{
+    if(unit==='u1')return S.nick?'代號：'+S.nick:'';
+    if(unit==='u4')return (S.u4.rec&&S.u4.rec.note)?'我的發現：'+S.u4.rec.note:'';
+    if(unit==='u5')return S.u5.essay?'方案說明：'+S.u5.essay:'';
+    if(unit==='u6')return S.u6.pledge?'守護宣言：'+pledgeList().join('；'):'';
+  }catch(e){}
+  return '';
+}
+function recData(unit,name){
+  const u=S[unit]||{};
+  const wrong=Object.entries(S.ql||{}).filter(([k])=>k.startsWith(unit+'-')).reduce((a,[,v])=>a+(v.n||0),0)+(u.miss||0)+(u.oerr||0)+(u.rmiss||0);
+  return {kind:'sc',nick:S.nick||'未報到',no:S.no?'QG-'+S.no:'',unit:name,score:u.score!=null?u.score+'／'+(u.total||3):'',wrong:String(wrong),umin:mins(unit),tmin:mins(''),text:unitText(unit),log:S.log.filter(t=>!/學習紀錄已自動送給老師/.test(t)).slice(-40).join(' | ')};
+}
+function sendRecord(unit,name,cb){
+  queueRec(recData(unit,name));S[unit].sent=now();save();addLog(`${name} 的學習紀錄已自動送給老師`);cb(true);
+}
+setTimeout(flushOB,1500);
 function updSend(){
   const m=$('sendMsg');if(!m)return;
   if(S.u1.sent){m.textContent='學習紀錄已自動送給老師（'+S.u1.sent+'）';return}
@@ -2373,7 +2401,7 @@ $('quiz6').addEventListener('click',e=>{
   S.u6.tries=(S.u6.tries||0)+1;const wrong=[];
   Q6.forEach((q,i)=>{if(S.u6.ans[i]===q.a)return;if(q6pick[i]===q.a)S.u6.ans[i]=q.a;else wrong.push(i)});
   if(S.u6.tries===1)S.u6.first=Q6.length-wrong.length;
-  q6res={wrong,picked:{}};wrong.forEach(i=>{q6res.picked[i]=q6pick[i];delete q6pick[i];QO['u6-'+i]=qShuf(Q6[i].o.length,QO['u6-'+i])});if(wrong.length)q6page=Q6[wrong[0]].g;
+  q6res={wrong,picked:{}};wrong.forEach(i=>{q6res.picked[i]=q6pick[i];delete q6pick[i];QO['u6-'+i]=qShuf(Q6[i].o.length,QO['u6-'+i])});if(wrong.length)q6page=Q6[wrong[0]].g;wrong.forEach(i=>track('答錯',`第${i+1}題「${Q6[i].q}」選了「${Q6[i].o[q6res.picked[i]]}」`,'u6'));
   if(!wrong.length){S.u6.qok=true;addLog(`單元六：通過終極挑戰，第一次答對 ${S.u6.first}／${Q6.length}`)}
   else{const wg=[...new Set(wrong.map(i=>QG[Q6[i].g].n))];S.u6.weak=[...new Set([...(S.u6.weak||[]),...wg])]}
   save();renderQuiz6();renderQ6Res();markU6();$('q6res').scrollIntoView({behavior:'smooth',block:'nearest'})});
