@@ -604,6 +604,8 @@ textarea.ess{width:100%;min-height:96px;border-radius:12px;border:2px solid var(
 .q6tabs{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}.q6tabs button{border:2px solid #d9e4e6;background:#fff;border-radius:12px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer;display:flex;flex-direction:column;align-items:center;line-height:1.3;color:inherit}.q6tabs button small{color:#777;font-size:12px}.q6tabs button.cur{border-color:#e8622c;background:#fff4ec;font-weight:700}.q6tabs button.x{border-color:var(--bad);color:var(--bad)}
 .q6nav{display:flex;justify-content:space-between;gap:10px;margin-top:16px}
 .nav a.lk{opacity:.55}
+.login{margin-top:22px}.lgbox{display:flex;flex-direction:column;gap:8px;background:#fff;border:2px solid #0d4f5f;box-shadow:0 6px 0 #0d4f5f22;border-radius:16px;padding:16px 18px;max-width:560px}.lgbox b{font-size:18px}.lgrow{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-top:4px}.lgrow label{display:flex;flex-direction:column;font-size:14px;gap:4px}.lgrow input{width:110px;padding:10px 12px;border-radius:10px;border:1px solid #c9d6d9;font:inherit;font-size:18px}.linkbtn{background:none;border:0;color:inherit;text-decoration:underline;cursor:pointer;align-self:flex-start;padding:0;opacity:.85}
+.jrestart{margin-top:16px}.rsbtn{width:100%;justify-content:center}.rsbox{border:2px solid var(--bad);border-radius:14px;padding:12px 14px;background:#fff6f3}.rsbox p{margin:6px 0}
 @media(max-width:900px){.thgrid{grid-template-columns:minmax(0,1fr)}.hgrid{grid-template-columns:minmax(0,1fr)}.home2{grid-template-columns:minmax(0,1fr)}.jr{position:static}.feat{grid-template-columns:repeat(2,minmax(0,1fr))}.risk{grid-template-columns:repeat(2,minmax(0,1fr))}.uhead .wrap{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:640px){.ustick .steps{flex-wrap:nowrap;overflow-x:auto;width:100%;padding-bottom:2px}.ustick .steps a{flex:none;font-size:13px;padding:4px 10px}.ustick .uprog{max-width:none;font-size:14px}.ustin{padding-block:8px;gap:6px}.stop{display:grid;grid-template-columns:38% minmax(0,1fr)}.thumb{aspect-ratio:auto;min-height:150px}.seal{width:34px;height:34px;font-size:17px;left:8px;top:8px}.ribbon{right:auto;left:8px;top:auto;bottom:8px;font-size:12px}.stop h3{font-size:19px}.sbody{padding:12px}.smeta{flex-direction:column;gap:0}.outs{grid-template-columns:minmax(0,1fr)}.uart{max-width:280px;justify-self:center}.mission{grid-template-columns:minmax(0,1fr)}.radar{position:static}.letter h2{padding-right:60px}.tape{display:none}.goals,.route,.two,.duo,.feat,.opts{grid-template-columns:minmax(0,1fr)}.match{gap:16px 10px}.mi{font-size:14px;padding:10px}.fly{grid-template-columns:minmax(0,1fr);gap:10px}.fly::before{left:29px;right:auto;top:40px;bottom:40px;border-top:0;border-left:3px dashed var(--lag)}.fly li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;text-align:left;align-items:center;padding:0}.fly .dot{margin:0}.finish{grid-template-columns:minmax(0,1fr)}.stamp{width:64px;height:64px;font-size:12px;right:10px;top:10px}.who{display:none}}
 @media(prefers-reduced-motion:reduce){.sweep,.blips,.live,.envtip,.env.open .flap{animation:none}.letter.show .lines>*{animation:none;opacity:1;transform:none}.uprog i span{transition:none}#map .top{transition:none}.mi.shake{animation:none}.meter i span{transition:none}}
@@ -658,8 +660,8 @@ textarea.ess{width:100%;min-height:96px;border-radius:12px;border:2px solid var(
   <div class="hero"><div class="wrap hgrid">
     <div class="htext">
       <h1>觀察員的生態任務</h1>
-      <p class="lead">七股濕地生態站正在招募見習觀察員！<br>地圖上的六個區域就是六個任務關卡<br>點擊「召集令」出發，取得「七股濕地觀察員」認證</p>
-      <div class="hcta"><a class="btn big" href="#tasks">接受召集令</a><span class="small muted">全程約 70 分鐘，可分次完成</span></div>
+      <p class="lead">七股濕地生態站正在招募見習觀察員！<br>地圖上的六個區域就是六個任務關卡<br>登入後從「召集令」出發，取得「七股濕地觀察員」認證</p>
+      <div class="login" id="login"></div><p class="small muted" style="margin-top:10px">全程約 70 分鐘，可分次完成；進度會自動存檔</p>
     </div>
     <div class="folk">
       <h3>濕地社區的居民</h3>
@@ -711,6 +713,7 @@ textarea.ess{width:100%;min-height:96px;border-radius:12px;border:2px solid var(
         <div class="slots" id="slots"></div>
         <h3 class="jrh">最近紀錄</h3>
         <ol class="jlog" id="jlog"></ol>
+        <div class="jrestart" id="jrestart"></div>
       </aside>
     </div>
     <h2 style="margin-top:48px">你會學到什麼</h2>
@@ -804,6 +807,7 @@ textarea.ess{width:100%;min-height:96px;border-radius:12px;border:2px solid var(
       <h2>見習報到</h2>
       <p class="muted">輸入代號、挑選徽章與裝備，<br>就能領取觀察員證並開啟任務日誌。</p>
       <form id="reg" style="margin-top:18px">
+        <div class="field"><span class="fl">觀察員身分</span><div id="regWho" class="small"></div></div>
         <div class="field"><label for="nick">觀察員代號或暱稱</label><input type="text" id="nick" maxlength="12" placeholder="例如：小黑琵" autocomplete="off"></div>
         <div class="field"><span class="fl">選擇徽章</span><div class="picks" id="badges"></div></div>
         <div class="field"><span class="fl">選擇裝備</span><div class="picks" id="gears"></div></div>
@@ -1314,7 +1318,8 @@ const QUIZ=[
 const KEY='qigu-observer-v1';
 let S={};
 try{S=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){S={}}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+var cDirty=false;
+const save=()=>{if(!S.cls&&!S.nick&&!S.log)return;S.ts=Date.now();cDirty=true;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
 /* quiz anti-guessing: cooldown, option-specific hint, shuffle */
 var QO={};
@@ -1335,12 +1340,12 @@ S.log=S.log||[];S.u1=S.u1||{};
 const $=id=>document.getElementById(id);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const now=()=>{const d=new Date();return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
-const addLog=t=>{S.log.push(now()+'　'+t);save();renderLog();renderJournal();if(!/學習紀錄已自動送給老師/.test(t))track('任務歷程',t)};
+const addLog=t=>{S.log.push(now()+'　'+t);save();renderLog();renderJournal();if(!/學習紀錄已自動送給老師/.test(t))track('任務歷程',t);setTimeout(()=>{if(cDirty)cloudSave()},2000)};
 
 function renderNav(){
   const h=location.hash.slice(1)||'home';
   $('nav').innerHTML=[['home','首頁'],['tasks','任務總覽'],...UNITS.map((u,i)=>[u.id,'單元'+'一二三四五六'[i]])].map(([id,t])=>{const lk=id[0]==='u'&&!unitOpen(id);return `<a href="#${id}" class="${h===id?'on':''} ${lk?'lk':''}" ${lk?'title="完成前一個單元後解鎖"':''}>${lk?'🔒':''}${t}</a>`}).join('');
-  $('who').textContent=S.nick?'觀察員　'+S.nick:'';
+  $('who').textContent=S.cls?`QG-${S.no}　${S.nick||''}`:'';
 }
 const ZONES=[
  {x:1050,y:490,c:'#e9dcb8',n:'生態站',art:`<rect x="-42" y="-54" width="84" height="46" rx="3" fill="#ffffff"/><path d="M-52 -52 L0 -86 L52 -52Z" fill="#e8602c"/><rect x="-11" y="-30" width="22" height="22" fill="#0d4f5f"/><rect x="-34" y="-44" width="16" height="12" fill="#8fd3df"/><rect x="18" y="-44" width="16" height="12" fill="#8fd3df"/><path d="M62 -10 V-100" stroke="#5a4a3a" stroke-width="3"/><path d="M62 -100 L96 -90 L62 -80Z" fill="#f2c84b"/>`},
@@ -1393,7 +1398,17 @@ function renderJournal(){
   $('jrid').innerHTML=`<svg viewBox="0 0 96 96"><use href="#${S.badge||'b-spoon'}"/></svg><div><b>${S.nick?esc(S.nick):'尚未報到'}</b><div class="small muted">${S.no?'QG-'+S.no+'　'+esc(S.gear||''):'到單元一完成報到，日誌就會開始記錄'}</div>${S.nick?'':'<a class="btn" href="#u1" style="min-height:38px;padding:0 14px;margin-top:8px;font-size:15px">前往報到</a>'}</div>`;
   $('slots').innerHTML=UNITS.map((u,i)=>{const d=S[u.id]&&S[u.id].done;return `<span class="slot ${d?'on':''}" title="單元${NUM[i]}：${u.name}">${d?`<svg viewBox="-130 -125 260 200">${plate(ZONES[i])}</svg>`:NUM[i]}</span>`}).join('');
   $('jlog').innerHTML=S.log.length?S.log.slice(-5).reverse().map(l=>`<li>${esc(l)}</li>`).join(''):'<li>還沒有紀錄</li>';
+  renderRestart();
 }
+let rsAsk=false;
+function renderRestart(){const el=$('jrestart');if(!el)return;
+  if(!S.cls){el.innerHTML='';return}
+  el.innerHTML=rsAsk?`<div class="rsbox"><b>新的候鳥季要來了！要展開第 ${S.round+1} 次觀察任務嗎？</b><p class="small">出發後會回到單元一，從召集令重新開始。你第 ${S.round} 次的觀察紀錄會收進生態站的檔案庫保存，之後登入也找得到。</p><div class="lgrow"><button type="button" class="btn" id="rsYes">出發，迎接候鳥季</button><button type="button" class="btn ghost" id="rsNo">先留在這一季</button></div></div>`
+   :`<button type="button" class="btn ghost rsbtn" id="rsAsk">🐦 迎接新的候鳥季（第 ${S.round+1} 次任務）</button>`}
+document.addEventListener('click',e=>{const id=e.target.id;
+  if(id==='rsAsk'){rsAsk=true;renderRestart()}
+  else if(id==='rsNo'){rsAsk=false;renderRestart()}
+  else if(id==='rsYes'){cloudSave();const n=S.nick;startRound(S.cls,S.seat,S.round+1,n)}});
 function renderRoute(){
   const next=UNITS.findIndex(u=>unitOpen(u.id)&&!(S[u.id]&&S[u.id].done));
   $('route').innerHTML=UNITS.map((u,i)=>{
@@ -1405,11 +1420,13 @@ function renderRoute(){
 }
 function unitOpen(id){const i=UNITS.findIndex(u=>u.id===id);if(i<0||!READY.includes(id))return false;return i===0||!!(S[UNITS[i-1].id]&&S[UNITS[i-1].id].done)}
 function route(){
-  const h=location.hash.slice(1)||'home';
+  let h=location.hash.slice(1)||'home';
+  if(h!=='home'&&!S.cls){lgMsg='請先輸入班級和座號登入，才能開始任務喔！';history.replaceState(null,'','#home');h='home'}
+  if(UNITS.some(u=>u.id===h)||h==='tasks'){if(S.lastView!==h){S.lastView=h;save()}}
   const v=['home','u1','u2','u3','u4','u5','u6','tasks'].includes(h)?h:(UNITS.find(u=>u.id===h)?'soon':'home');
   document.querySelectorAll('[data-view]').forEach(s=>s.hidden=s.dataset.view!==v);
   if(v==='soon'){const i=UNITS.findIndex(u=>u.id===h);const u=UNITS[i];$('soonT').textContent=`🔒 單元${'一二三四五六'[i]}：${u.name}（${u.min} 分鐘）`;$('soonD').textContent=u.d;const pv=UNITS.findIndex(x=>!(S[x.id]&&S[x.id].done));const q=UNITS[pv];$('soonM').innerHTML=`這一站還沒解鎖喔！觀察員要依照關卡順序前進，<br>先完成「單元${'一二三四五六'[pv]}：${q.name}」，下一站才會開放。`;$('soonB').innerHTML=`<a class="btn" href="#${q.id}">前往單元${'一二三四五六'[pv]}</a> <a class="btn ghost" href="#home">回任務路線</a>`}
-  renderNav();renderRoute();renderMap();renderJournal();window.scrollTo(0,0);
+  renderNav();renderRoute();renderMap();renderJournal();renderLogin();window.scrollTo(0,0);if(h==='home'&&lgMsg&&$('login'))setTimeout(()=>$('login').scrollIntoView({block:'center'}),50);
 }
 window.addEventListener('hashchange',route);
 
@@ -1474,9 +1491,9 @@ $('reg').addEventListener('submit',e=>{
   if(!pickG){$('gears').querySelector('.pick').focus();return}
   const first=!S.nick;
   S.nick=n;S.badge=pickB;S.gear=pickG;
-  if(!S.no){S.no=String(1000+Math.floor(Math.random()*9000));const d=new Date();S.date=`${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`}
+  if(!S.date){const d=new Date();S.date=`${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`}
   save();renderId(false);renderNav();markSteps();
-  addLog(first?`${n} 完成見習報到，裝備：${pickG}`:`更新觀察員資料：${n}`);
+  addLog(first?`${S.seat} 號 ${n} 完成見習報到，裝備：${pickG}`:`更新觀察員資料：${S.seat} 號 ${n}`);
   $('regBtn').textContent='更新資料';
 });
 function renderLog(){$('log').innerHTML=S.log.length?S.log.slice(-6).map(l=>`<li>${esc(l)}</li>`).join(''):'<li>等待報到…</li>'}
@@ -1543,7 +1560,7 @@ function checkDone(){
 
 
 /* send record to teacher sheet */
-const REC_URL='https://script.google.com/macros/s/AKfycbzoC7grho5ySnGd5hKa2LFHQ9VP4JbhbzZawXvigtBZNQMQNF4XGZKwz8DHV3qNCSRfBA/exec';
+const REC_URL='https://script.google.com/macros/s/AKfycbwpLjOlfCATKcxOzOZfNFSaiA_14GGrbo61cfF9O2EFLbYTdBrRU77gs1868r0-1Q70Rg/exec';
 /* ===== 學習歷程紀錄：送到老師的 Google 試算表 ===== */
 function curU(){const h=location.hash.slice(1);return UNITS.some(u=>u.id===h)?h:''}
 function uName(id){const i=UNITS.findIndex(u=>u.id===id);return i<0?'首頁':'單元'+NUM[i]+' '+UNITS[i].name}
@@ -1559,7 +1576,7 @@ function flushOB(){
 function queueRec(d){S.ob=S.ob||[];S.ob.push(d);if(S.ob.length>300)S.ob.splice(0,S.ob.length-300);save();flushOB()}
 function track(type,content,unit){
   const u=unit||curU();
-  queueRec({kind:'ev',nick:S.nick||'未報到',no:S.no?'QG-'+S.no:'',unit:uName(u),type,content:String(content).replace(/<br>/g,' ').replace(/<[^>]+>/g,''),umin:mins(u),tmin:mins('')});
+  queueRec({kind:'ev',cls:S.cls||'',seat:S.seat||'',round:S.round||'',nick:S.nick||'未報到',no:S.no?'QG-'+S.no:'',unit:uName(u),type,content:String(content).replace(/<br>/g,' ').replace(/<[^>]+>/g,''),umin:mins(u),tmin:mins('')});
 }
 function unitText(unit){
   try{
@@ -1573,7 +1590,7 @@ function unitText(unit){
 function recData(unit,name){
   const u=S[unit]||{};
   const wrong=Object.entries(S.ql||{}).filter(([k])=>k.startsWith(unit+'-')).reduce((a,[,v])=>a+(v.n||0),0)+(u.miss||0)+(u.oerr||0)+(u.rmiss||0);
-  return {kind:'sc',nick:S.nick||'未報到',no:S.no?'QG-'+S.no:'',unit:name,score:u.score!=null?u.score+'／'+(u.total||3):'',wrong:String(wrong),umin:mins(unit),tmin:mins(''),text:unitText(unit),log:S.log.filter(t=>!/學習紀錄已自動送給老師/.test(t)).slice(-40).join(' | ')};
+  return {kind:'sc',cls:S.cls||'',seat:S.seat||'',round:S.round||'',nick:S.nick||'未報到',no:S.no?'QG-'+S.no:'',unit:name,score:u.score!=null?u.score+'／'+(u.total||3):'',wrong:String(wrong),umin:mins(unit),tmin:mins(''),text:unitText(unit),log:S.log.filter(t=>!/學習紀錄已自動送給老師/.test(t)).slice(-40).join(' | ')};
 }
 function sendRecord(unit,name,cb){
   queueRec(recData(unit,name));S[unit].sent=now();save();addLog(`${name} 的學習紀錄已自動送給老師`);cb(true);
@@ -2497,8 +2514,78 @@ document.addEventListener('click',e=>{
   const a=e.target.closest('.ustick .steps a');if(!a)return;const sec=a.closest('section[data-view]'),u=sec&&sec.dataset.view;if(!PAGES[u])return;
   e.preventDefault();e.stopImmediatePropagation();if(a.classList.contains('lock'))return;S[u].pg=a.dataset.s;save();REMARK[u]();topOfUnit(u)},true);
 
+
+/* ===== 登入（班級＋座號＋第幾輪）與雲端進度存檔 ===== */
+let lgState=null;
+function obsNo(cls,seat,round){return String(cls)+String(seat).padStart(2,'0')+String(round)}
+function cloudPayload(){
+  const d=Object.assign({},S);delete d.ob;d.log=(d.log||[]).slice(-60);
+  let js=JSON.stringify(d);if(js.length>45000){d.log=d.log.slice(-10);js=JSON.stringify(d)}
+  return {kind:'save',cls:S.cls,seat:S.seat,round:S.round,no:S.no,nick:S.nick||'',where:uName(S.lastView||''),done:UNITS.filter(u=>S[u.id]&&S[u.id].done).length,data:js};
+}
+function cloudSave(){
+  cDirty=false;if(!REC_URL||!S.cls)return;
+  fetch(REC_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(cloudPayload())}).catch(()=>{cDirty=true});
+}
+setInterval(()=>{if(cDirty)cloudSave()},30000);
+addEventListener('pagehide',()=>{if(S.cls&&REC_URL&&cDirty){try{navigator.sendBeacon(REC_URL,new Blob([JSON.stringify(cloudPayload())],{type:'text/plain;charset=utf-8'}))}catch(e){}}});
+function startRound(cls,seat,n,prevNick){
+  S={cls,seat,round:n,no:obsNo(cls,seat,n),prevNick:prevNick||'',log:[]};
+  save();localStorage.setItem(KEY,JSON.stringify(S));cloudSave();
+  location.hash='#u1';location.reload();
+}
+function resumeRound(d){
+  S=d;S.no=obsNo(S.cls,S.seat,S.round);save();
+  location.hash='#'+(S.lastView||'u1');location.reload();
+}
+function doneCount(d){return UNITS.filter(u=>d[u.id]&&d[u.id].done).length}
+async function doLogin(cls,seat){
+  lgState={mode:'loading'};renderLogin();
+  let r=null;
+  if(REC_URL){try{const res=await fetch(REC_URL+'?'+new URLSearchParams({kind:'load',cls,seat}),{cache:'no-store'});r=await res.json()}catch(e){r=null}}
+  const local=((String(S.cls)===String(cls)&&String(S.seat)===String(seat))||(!S.cls&&S.nick))?Object.assign({},S,{cls,seat,round:S.round||1}):null;
+  let cloud=null;if(r&&r.found){try{cloud=JSON.parse(r.data);cloud.cls=cls;cloud.seat=seat;cloud.round=r.round}catch(e){}}
+  let best=cloud;
+  if(local&&(!best||local.round>best.round||(local.round===best.round&&(local.ts||0)>(best.ts||0))))best=local;
+  if(!best){startRound(cls,seat,1);return}
+  lgState={mode:'choice',cls,seat,best,offline:!r};renderLogin();
+}
+function renderLogin(){
+  const el=$('login');if(!el)return;
+  if(S.cls&&!lgState){
+    el.innerHTML=`<div class="lgbox"><b>觀察員 QG-${S.no}</b><span class="small">${S.cls} 班 ${S.seat} 號・第 ${S.round} 次任務${S.nick?'・'+esc(S.nick):''}</span>
+      <div class="lgrow"><a class="btn big" href="#${S.lastView||'u1'}">${S.lastView&&S.lastView!=='u1'?'繼續上次進度（'+uName(S.lastView)+'）':'開始任務'}</a><button type="button" class="btn ghost" id="lgOut">換人登入</button></div></div>`;
+    return;
+  }
+  if(lgState&&lgState.mode==='loading'){el.innerHTML='<div class="lgbox"><b>正在查詢你的觀察紀錄……</b></div>';return}
+  if(lgState&&lgState.mode==='choice'){
+    const b=lgState.best,n=doneCount(b),fin=!!(b.u6&&b.u6.done);
+    el.innerHTML=`<div class="lgbox"><b>${lgState.cls} 班 ${lgState.seat} 號${b.nick?'・'+esc(b.nick):''}，歡迎回來！</b>
+      <span class="small">${fin?`你第 ${b.round} 次已經完成全部任務，拿到生態觀察員證書了！`:`找到你第 ${b.round} 次的進度：已完成 ${n}／6 個單元，上次停在「${uName(b.lastView||'u1')}」。`}</span>
+      ${lgState.offline?'<span class="small" style="color:var(--bad)">（暫時連不到雲端，先使用這台電腦上的紀錄）</span>':''}
+      <div class="lgrow"><button type="button" class="btn big" id="lgGo">${fin?`查看第 ${b.round} 次的成果`:`接續第 ${b.round} 次`}</button><button type="button" class="btn ghost" id="lgNew">🐦 迎接新的候鳥季（第 ${b.round+1} 次任務）</button></div>
+      <button type="button" class="linkbtn small" id="lgBack">不是我，重新輸入</button></div>`;
+    return;
+  }
+  el.innerHTML=`<form class="lgbox" id="lgForm"><b>觀察員登入</b><span class="small">輸入班級和座號，就能從上次的地方繼續。</span>
+    <div class="lgrow"><label>班級<input type="text" inputmode="numeric" id="lgCls" maxlength="3" placeholder="例如 501" autocomplete="off"></label><label>座號<input type="text" inputmode="numeric" id="lgSeat" maxlength="2" placeholder="例如 7" autocomplete="off"></label><button class="btn big" type="submit">登入</button></div>
+    <span class="small" id="lgMsg" style="color:var(--bad)">${lgMsg}</span></form>`;
+}
+let lgMsg='';
+document.addEventListener('submit',e=>{if(e.target.id!=='lgForm')return;e.preventDefault();
+  const c=$('lgCls').value.trim(),s=$('lgSeat').value.trim();
+  if(!/^\d{3}$/.test(c)){$('lgMsg').textContent='班級請輸入 3 位數字，例如 501';$('lgCls').focus();return}
+  if(!/^\d{1,2}$/.test(s)||+s<1){$('lgMsg').textContent='座號請輸入 1～99 的數字';$('lgSeat').focus();return}
+  doLogin(c,String(+s))});
+document.addEventListener('click',e=>{const id=e.target.id;
+  if(id==='lgGo'){resumeRound(lgState.best)}
+  else if(id==='lgNew'){const b=lgState.best;startRound(lgState.cls,lgState.seat,b.round+1,b.nick)}
+  else if(id==='lgBack'){lgState=null;renderLogin()}
+  else if(id==='lgOut'){if(!confirmOut())return;cloudSave();S={};localStorage.removeItem(KEY);location.hash='#home';location.reload()}});
+function confirmOut(){const b=$('lgOut');if(b.dataset.sure)return true;b.dataset.sure=1;b.textContent='確定換人？再按一次';setTimeout(()=>{b.textContent='換人登入';delete b.dataset.sure},4000);return false}
+
 /* boot */
-if(S.nick){$('nick').value=S.nick;$('regBtn').textContent='更新資料'}
+if(S.nick){$('nick').value=S.nick;$('regBtn').textContent='更新資料'}if(!S.nick&&S.prevNick)$('nick').value=S.prevNick;if($('regWho'))$('regWho').textContent=S.cls?`${S.cls} 班 ${S.seat} 號・第 ${S.round} 次（觀察員編號 QG-${S.no}）`:'請先回首頁登入';
 buildBg();renderFolk();$('u2art').innerHTML=plate(ZONES[1])+'<use href="#p-stu" x="-120" y="-60" width="40" height="64"/><use href="#p-tour" x="80" y="-56" width="38" height="60"/>';renderCal();renderMag();renderDex();renderPairs();renderChips();renderQuiz2();$('u3art').innerHTML=plate(ZONES[2])+'<use href="#p-stu" x="-118" y="-60" width="40" height="64"/><use href="#fl" x="-60" y="-118" width="70" height="28"/><use href="#fl" x="20" y="-104" width="50" height="20"/>';renderWheel();renderExplore();renderScen();renderOrd();renderQuiz3();$('u4art').innerHTML=plate(ZONES[3])+'<use href="#spf" x="-120" y="-78" width="76" height="76"/><use href="#fl" x="30" y="-118" width="70" height="28"/>';renderRt();renderPose();renderScene();renderBowl();renderRec();renderQuiz4();$('u5art').innerHTML=plate(ZONES[4])+'<use href="#p-farm" x="-122" y="-62" width="40" height="64"/><use href="#p-dev" x="84" y="-60" width="38" height="61"/>';renderChains();renderMeet();$('u6art').innerHTML=plate(ZONES[5])+'<use href="#p-stu" x="-120" y="-62" width="40" height="64"/><use href="#p-guide" x="82" y="-58" width="38" height="61"/>';renderTrail();renderQuiz6();renderQ6Res();renderActs();if(S.u6&&S.u6.done)renderCert();markU6();renderRM();renderQuiz5();$('u1art').innerHTML=plate(ZONES[0])+'<use href="#p-stu" x="-110" y="-62" width="40" height="64"/><use href="#p-guide" x="74" y="-50" width="36" height="58"/><use href="#fl" x="-150" y="-140" width="70" height="28"/><use href="#fl" x="-90" y="-120" width="50" height="20"/>';renderWalkers();renderPicks();renderId(false);renderLog();renderFeat();renderMatch();renderQuiz();route();
 if(S.u1.matched){$('mfb').className='fb good';$('mfb').textContent='全部配對成功！你已完成線索配對任務。'}
 }
